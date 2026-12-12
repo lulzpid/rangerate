@@ -1,7 +1,11 @@
 # RangeRate
 
-RangeRate combines a Rust CLI with a React and TypeScript dashboard for satellite Doppler measurements. It predicts passes, records raw RTL-SDR samples and analyzes single-channel SigMF files.
+[![A ground station tracks a satellite above a mountain range. Signal traces cross the horizon.](assets/rangerate-hero.webp)](assets/rangerate-hero.png)
+
+RangeRate combines a Rust CLI with a React/TSX dashboard for satellite Doppler measurements. It predicts passes, records raw RTL-SDR samples and analyzes single-channel SigMF files.
 Each analysis produces an offline HTML report and a JSON file.
+
+See the [dashboard views](docs/ARCHITECTURE.md#dashboard-views) and [preliminary schematic](docs/ARCHITECTURE.md#preliminary-schematic) in the [architecture guide](docs/ARCHITECTURE.md).
 
 The repository retains the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
 
@@ -144,3 +148,5 @@ Refresh the TLE and restart the service when the elements change.
 Allow 144 MB per five-minute capture at 240000 samples/s, plus space for reports.
 The service retains all observations under /var/lib/rangerate.
 Check free space regularly.
+
+[License](LICENSE.md) | [Issues](https://todo.sr.ht/~nicoandmee/rangerate)
