@@ -1,0 +1,9 @@
+/target/
+/.omc/
+.satviz-mirror-key*
+*.sigmf-data
+*.sigmf-meta
+/observations/
+
+/web/node_modules/
+/web/dist/
