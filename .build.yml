@@ -1,0 +1,9 @@
+image: alpine/latest
+secrets:
+  - 3784938b-d787-45b4-bee7-10fe8a2229b8
+tasks:
+  - mirror: |
+      ssh-keyscan -t ed25519 git.sr.ht github.com >> ~/.ssh/known_hosts 2>/dev/null
+      git clone --bare git@git.sr.ht:~nicoandmee/satviz ~/satviz-mirror
+      cd ~/satviz-mirror
+      git push --mirror git@github.com:lulzpid/satviz.git
