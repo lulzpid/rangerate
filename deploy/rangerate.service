@@ -1,0 +1,17 @@
+[Unit]
+Description=RangeRate pass recorder
+After=time-sync.target
+
+[Service]
+User=rangerate
+SupplementaryGroups=plugdev
+StateDirectory=rangerate
+ExecStart=/usr/local/bin/rangerate --station /etc/rangerate.json record /var/lib/rangerate --center 436950000 --seconds 300 --rise 10
+Restart=always
+RestartSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
