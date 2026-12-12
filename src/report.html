@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RangeRate · Doppler analysis</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101518;color:#edf4f6;font:14px system-ui;margin:auto;padding:3vw;max-width:1360px}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer,dl{border-block:1px solid #354249;padding:16px 0}
+header{border-top:none}
+strong{font-size:19px;letter-spacing:-.5px}
+b,.cyan{color:#62e0e8}
+.amber{color:#ffbe62}
+p,dt,footer{color:#aabdc6}
+h1{font-size:clamp(24px,4vw,38px);font-weight:500;letter-spacing:-1px;margin:24px 0 0}
+time,output,dd,footer{font-family:ui-monospace,monospace}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
+dd{font-size:17px;margin:6px 0 0}
+canvas{display:block;width:100%;height:clamp(200px,30vh,350px);cursor:crosshair}
+#residual{height:155px}
+input{width:100%;accent-color:#62e0e8;margin:0}
+h2{font-size:14px;font-weight:500}
+button{background:#1d3037;border:1px solid #43636a;color:#d7faff;border-radius:4px;padding:7px 14px;cursor:pointer}
+</style>
+<header><strong><b>∿</b> RangeRate</strong><time id="stamp"></time><button id="save">Export JSON</button></header>
+<h1>Doppler analysis</h1>
+<p id="description"></p>
+<dl id="values"></dl>
+<section><h2>Frequency shift · Hz</h2><output><span class="cyan">— Predicted</span>　<span class="amber">● Measured</span></output></section>
+<canvas id="shift" aria-label="Predicted and measured frequency shifts"></canvas>
+<section><h2>Residual error · Hz</h2><output id="cal"></output></section>
+<canvas id="residual" aria-label="Residual frequency error"></canvas>
+<input type="range" id="frame" min="0" aria-label="Observation frame">
+<p>Move the pointer across a plot or use the arrow keys on the slider to inspect a frame.</p>
+<footer id="details"></footer>
+<script>
+const data=__DATA__;
+const {rows,station}=data;
+const el=id=>document.getElementById(id);
+const last=rows.length-1, slider=el('frame');
+slider.max=last;
+slider.value=Math.floor(last/2);
+const fmt=(v,d=2)=>v==null?'—':v.toFixed(d);
+const clock=row=>row.utc.slice(11,23).replace('Z','');
+el('description').textContent=data.description||'Single SigMF capture';
+el('cal').textContent=rows[0].receiver_error_hz==null?'Uncalibrated':'Receiver correction applied';
+el('details').textContent=[fmt(station.carrier_hz/1e6,6)+' MHz carrier',data.rate+' samples/s',data.fft+' point FFT',rows.length+' frames','Station '+station.latitude_deg+'°, '+station.longitude_deg+'°'].join('   ·   ');
+const cyan='#62e0e8', amber='#ffbe62';
+function plot(id,series){
+  const canvas=el(id),ctx=canvas.getContext('2d');
+  let extent=1;
+  for(const row of rows) for(const [key] of series) extent=Math.max(extent,Math.abs(row[key]));
+  extent=Math.ceil(extent*1.08);
+  const width=()=>canvas.clientWidth-74;
+  canvas.onpointermove=e=>{
+    slider.value=Math.round((e.offsetX-60)*last/width());
+    inspectFrame();
+  };
+  return index=>{
+    const w=width(),h=canvas.clientHeight-42;
+    const x=i=>60+w*(last?i/last:0.5),y=v=>14+h*(1-v/extent)/2;
+    canvas.width=canvas.clientWidth*devicePixelRatio;
+    canvas.height=canvas.clientHeight*devicePixelRatio;
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+    ctx.font='11px monospace';
+    ctx.fillStyle='#9aafb9';
+    ctx.textAlign='right';
+    for(const v of [extent,extent/2,0,-extent/2,-extent]){
+      ctx.fillText(v,52,y(v)+4);
+      ctx.fillStyle=v?'#273238':'#53616a';
+      ctx.fillRect(60,y(v),w,1);
+      ctx.fillStyle='#9aafb9';
+    }
+    const ticks=Math.min(last,Math.max(1,Math.floor(w/125)));
+    for(let j=0;j<=ticks;j++){
+      const i=Math.round(last*j/(ticks||1));
+      ctx.textAlign=j===0?'left':j===ticks?'right':'center';
+      ctx.fillText(clock(rows[i]).slice(0,8),x(i),h+34);
+    }
+    ctx.fillRect(x(index),14,1,h);
+    for(const [key,color] of series){
+      ctx.strokeStyle=ctx.fillStyle=color;
+      ctx.beginPath();
+      let pen=false;
+      rows.forEach((r,i)=>{
+        if(r[key]==null){pen=false;return}
+        if(key==='measured_hz')ctx.fillRect(x(i)-1,y(r[key])-1,2,2);
+        else if(pen)ctx.lineTo(x(i),y(r[key]));
+        else {ctx.moveTo(x(i),y(r[key]));ctx.fillRect(x(i),y(r[key]),1,1)}
+        pen=true;
+      });
+      ctx.stroke();
+      if(rows[index][key]!=null){
+        ctx.beginPath();ctx.arc(x(index),y(rows[index][key]),4,0,Math.PI*2);ctx.fill();
+      }
+    }
+  };
+}
+const plots=[plot('shift',[['predicted_hz',cyan],['measured_hz',amber]]),plot('residual',[['residual_hz',amber]])];
+function inspectFrame(){
+  const i=+slider.value,r=rows[i];
+  el('stamp').textContent=r.utc.replace('T',' ').replace('Z',' UTC');
+  const fields=[
+    ['Predicted',r.predicted_hz,'Hz'],['Measured',r.measured_hz,'Hz'],['Residual',r.residual_hz,'Hz'],
+    ['Peak SNR',r.snr_db,'dB'],['Receiver drift',station.drift_hz_per_s,'Hz/s',4],
+    ['Receiver error',r.receiver_error_hz,'Hz'],['TLE age',r.age_days,'days',4],
+    ['Residual σ · 9 frames',r.residual_std_hz,'Hz',3],['Half-bin width',r.bin_half_width_hz,'Hz'],['Elevation',r.elevation_deg,'°'],['Azimuth',r.azimuth_deg,'°']
+  ];
+  el('values').replaceChildren(...fields.map(([label,value,unit,d])=>{
+    const group=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=label;dd.textContent=value==null?'—':fmt(value,d)+' '+unit;
+    group.append(dt,dd);return group;
+  }));
+  plots.forEach(draw=>draw(i));
+}
+slider.oninput=window.onresize=inspectFrame;
+el('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  link.download='rangerate.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+inspectFrame();
+</script>
+</html>
