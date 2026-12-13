@@ -9,6 +9,19 @@ See the [dashboard views](docs/ARCHITECTURE.md#dashboard-views) and [preliminary
 
 The repository retains the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
 
+## Task shortcuts
+
+Run `just` to list the tasks in the [justfile](justfile).
+The commands below use Rust, Python 3, uv, Node.js and Aube.
+
+- `just check` checks Rust formatting, runs Clippy and the tests, and builds the dashboard.
+- `just demo serve` generates the synthetic observation and starts the [local console](http://127.0.0.1:8787).
+- `just serve` starts the console for existing observations.
+
+Both `just check` and `just demo` replace the demo files in `observations/synthetic/`.
+If port 8787 is in use, run `just demo serve 8788`.
+For the optional [browser test](#replay-an-observation) on that port, run `just browser 8788` in a second terminal.
+
 ## Reproduce a synthetic observation
 
 Use a current stable Rust toolchain, Python 3 and uv.

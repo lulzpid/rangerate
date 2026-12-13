@@ -28,7 +28,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(6000);
-  const base = "http://127.0.0.1:8787";
+  const base = `http://127.0.0.1:${Number(process.argv[2] ?? 8787)}`;
   await page.route(base + "/**", async (route) =>
     route.fulfill({ response: await page.request.get(route.request().url()) }),
   );
