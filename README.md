@@ -7,7 +7,6 @@ Each analysis produces an offline HTML report and a JSON file.
 
 See the [dashboard views](docs/ARCHITECTURE.md#dashboard-views) and [preliminary schematic](docs/ARCHITECTURE.md#preliminary-schematic) in the [architecture guide](docs/ARCHITECTURE.md).
 
-[Ephemeris-SOOP](https://github.com/AGJZ/Ephemeris-SOOP) inspired this independent implementation.
 The repository retains the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
 
 ## Task shortcuts
