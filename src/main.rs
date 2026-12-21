@@ -1,6 +1,7 @@
 mod archive;
 mod capture;
 mod compare;
+mod fit;
 mod orbit;
 mod signal;
 use anyhow::{ensure, Context, Result};
@@ -28,7 +29,12 @@ enum Command {
     Compare {
         report: PathBuf,
         elements: Vec<PathBuf>,
+        /// Subtract a known frequency offset, such as the offset from a fit.
+        #[arg(long, default_value_t = 0., allow_negative_numbers = true)]
+        offset_hz: f64,
     },
+    /// Adjust the original TLE to several passes and print the new TLE.
+    Fit(fit::Options),
     /// Serve completed observations on localhost.
     Serve {
         #[arg(default_value = "observations")]
@@ -59,7 +65,12 @@ fn main() -> Result<()> {
         )?)?)
     };
     match args.command {
-        Command::Compare { report, elements } => compare::run(report, elements)?,
+        Command::Compare {
+            report,
+            elements,
+            offset_hz,
+        } => compare::run(report, elements, offset_hz)?,
+        Command::Fit(options) => fit::run(options)?,
         Command::Serve {
             directory,
             port,

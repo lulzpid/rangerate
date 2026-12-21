@@ -32,6 +32,7 @@ cargo test --locked
 cargo clippy --all-targets -- -D warnings
 python3 tests/receiver.py
 uv run --with skyfield==1.55 tests/skyfield_check.py
+uv run --with skyfield==1.55 tests/fit_check.py
 ```
 
 Open [the generated report](observations/synthetic/demo.html) after the test.
@@ -92,6 +93,27 @@ The epoch column uses the original TLE year and day format.
 The centered RMS excludes each set’s mean residual.
 This removes a constant frequency offset. It also removes any constant prediction error.
 Use independent calibration to separate transmitter and receiver drift.
+
+Use `--offset-hz` to subtract a known frequency offset from every measurement.
+
+## Fit orbital elements
+
+```sh
+target/release/rangerate fit pass1.json pass2.json pass3.json > fitted.tle
+target/release/rangerate compare later.json fitted.tle --offset-hz 250
+```
+
+The `fit` command adjusts the original TLE to the detected frames of several passes.
+It prints the new TLE to standard output. It prints the changes, the frequency offset and the RMS of each pass to standard error.
+Replace 250 with the offset from the fit. Score a pass that was not in the fit.
+
+By default, the command adjusts mean anomaly and mean motion and estimates one offset for all passes.
+Use `--elements` to select other elements. Use `--offset per-pass` to estimate one offset for each pass.
+The command rejects passes that do not constrain the selected elements.
+The standard errors include random noise only. They exclude errors in the orbit model, the clock and the station position.
+
+`just fit` tests the command with synthetic Skyfield passes. It has not been tested with live recordings.
+See the [orbit fit guide](docs/ORBIT-FIT.md).
 
 ## Predict and analyze
 

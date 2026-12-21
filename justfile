@@ -31,8 +31,12 @@ receiver: build
 demo: build
     uv run --with skyfield==1.55 tests/skyfield_check.py
 
+# Fit synthetic Skyfield passes and score a later pass.
+fit: build
+    uv run --with skyfield==1.55 tests/fit_check.py
+
 # Run all tests that do not require a browser.
-test: unit receiver demo
+test: unit receiver demo fit
 
 # Check the CLI and build the dashboard.
 check: lint test web

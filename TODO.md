@@ -47,6 +47,10 @@ Identify synthetic inputs and live observations separately in all exports.
   Seek to a known sample and verify its position against Skyfield.
   Suppress invalid measurements across gaps.
 
+- [ ] **Correct Doppler during reception.** Adjust the received signal continuously from the predicted shift and the measured residual.
+  Verify that the corrected carrier stays at a constant frequency through a full pass.
+  Use the prediction alone when the signal disappears.
+
 - [ ] **Search and export the archive.** Filter observations by station, satellite and UTC interval.
   Export raw SigMF data, orbital elements, calibration and analysis settings.
   Verify repeatable results after import and detect altered sample files.
@@ -56,6 +60,15 @@ Identify synthetic inputs and live observations separately in all exports.
 - [ ] **Measure orbital prediction error.** Replay one recording against element sets of different ages.
   Hold receiver corrections constant and plot residuals against element age.
   Separate elements issued after the observation from historical predictions.
+
+- [x] **Refine an orbit from Doppler.** Add a `fit` command that adjusts a TLE to several passes. See the [guide](docs/ORBIT-FIT.md).
+  Recover known elements from synthetic passes with noise and a frequency offset.
+  Score the fitted TLE on a later pass that was not in the fit, without a new offset.
+  Reject a fit when the passes do not constrain the orbit.
+
+- [ ] **Refine an orbit from live passes.** Fit recorded passes of a real satellite and score a later recording.
+  Plot the measured frequency, the old TLE and the fitted TLE, and report the timing error at closest approach.
+  Publish the result when the fitted TLE is worse than the old TLE.
 
 - [ ] **Map antenna coverage.** Group calibrated reception quality by azimuth and elevation.
   Control for range, frequency and transmitter power.
