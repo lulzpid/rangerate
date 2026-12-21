@@ -184,4 +184,14 @@ Allow 144 MB per five-minute capture at 240000 samples/s, plus space for reports
 The service retains all observations under /var/lib/rangerate.
 Check free space regularly.
 
+## Related projects
+
+- [STRF](https://github.com/cbassa/strf) is the closest project. It extracts Doppler curves from SDR recordings, identifies satellites and fits TLEs interactively.
+- [tlea](https://github.com/LD-bit/tlea) estimates the orbit of OPS-SAT-1 from Doppler and laser ranging data with a Kalman filter in MATLAB.
+- [Ground Station](https://github.com/sgoudelis/ground-station) schedules observations, controls station hardware and decodes telemetry in a browser.
+- [doppler](https://github.com/cubehub/doppler) corrects the Doppler shift of an I/Q stream with a TLE.
+
+RangeRate reads SigMF files, detects the carrier without manual point selection and writes offline reports.
+Its `compare` command scores a fitted TLE on a pass that was not in the fit.
+
 [License](LICENSE.md) | [Issues](https://todo.sr.ht/~nicoandmee/rangerate)
